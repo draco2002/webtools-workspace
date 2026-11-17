@@ -1,0 +1,162 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #080d18;
+    color: #fff;
+}
+
+.sidebar {
+    position: fixed;
+    width: 280px;
+    height: 100vh;
+    padding: 20px 14px;
+    background: #111a2e;
+    border-right: 1px solid #334155;
+}
+
+.sidebar h2 {
+    font-size: 19px;
+}
+
+.sidebar p {
+    color: #8da4c4;
+    font-size: 12px;
+}
+
+.sidebar h3 {
+    margin-top: 40px;
+    font-size: 12px;
+    color: #8da4c4;
+}
+
+.sidebar button {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    text-align: left;
+    color: #cbd5e1;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.sidebar button.active,
+.sidebar button:hover {
+    background: #5145e5;
+    color: white;
+}
+
+.main-content {
+    margin-left: 280px;
+    padding: 30px;
+}
+
+.main-content h2 {
+    font-size: 23px;
+}
+
+.main-content p {
+    color: #8da4c4;
+}
+
+.input-section,
+.results {
+    margin-top: 25px;
+    padding: 20px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+}
+
+label {
+    display: block;
+    margin-bottom: 12px;
+    color: #10d6a0;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 14px;
+    color: white;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    resize: vertical;
+}
+
+button {
+    padding: 11px 16px;
+    margin-top: 12px;
+    color: #fff;
+    background: #0daf82;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.actions,
+.result-header,
+.result-header div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th,
+td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #334155;
+    font-size: 13px;
+}
+
+th {
+    color: #10d6a0;
+    background: #111a2e;
+}
+
+.valid {
+    color: #10d6a0;
+}
+
+.invalid {
+    color: #fb7185;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 16px;
+    }
+}
