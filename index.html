@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP Sender Score Checker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="sidebar">
+        <h2>🌐 WebTools Workspace</h2>
+        <p>Multi-Portal Productivity Tool</p>
+        <h3>PORTALS</h3>
+        <button class="active">📊 IP Sender Score</button>
+        <button>🌐 Bulk Domain Checker</button>
+        <button>📩 Email Subject Decoder</button>
+        <button>✨ Fancy Text Generator</button>
+        <button>🔀 Random Word Generator</button>
+    </div>
+
+    <main class="main-content">
+        <h2>📊 Bulk IP Sender Score Checker</h2>
+        <p>Check and manage multiple sending IP addresses.</p>
+
+        <section class="input-section">
+            <label>IP ADDRESSES (ONE PER LINE OR COMMA SEPARATED)</label>
+            <textarea id="ipInput" placeholder="192.0.2.10&#10;192.0.2.20&#10;192.0.2.30"></textarea>
+            <div class="actions">
+                <button id="checkBtn">🔍 Process IPs</button>
+                <button id="clearBtn">🗑 Clear</button>
+            </div>
+        </section>
+
+        <section class="results">
+            <div class="result-header">
+                <h3>IP Results</h3>
+                <div>
+                    <button id="copyBtn">📋 Copy IPs</button>
+                    <button id="exportBtn">📥 Export CSV</button>
+                </div>
+            </div>
+
+            <p id="summary">No IP addresses added yet.</p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>IP Address</th>
+                            <th>Status</th>
+                            <th>Sender Score</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultBody">
+                        <tr>
+                            <td colspan="5">Enter IP addresses above.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
