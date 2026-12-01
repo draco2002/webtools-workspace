@@ -7,7 +7,7 @@ $("fileInput").addEventListener("change",e=>setFile(e.target.files[0]));
 function setFile(file){
  if(!file)return;
  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){setStatus("Please upload a PNG, JPG or WEBP image.","error");return}
- selectedFile=file;$("fileName").textContent=file.name;$("readBtn").disabled=false;$("status").textContent="";
+ selectedFile=file;$("fileName").textContent=file.name;$("readBtn").disabled=false;$("status").textContent="";runOCR();
 }
 const dz=$("dropZone");
 ["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.borderColor="#477be5"}));
@@ -54,56 +54,51 @@ function joinWords(words){
  return lines.sort((a,b)=>a.cy-b.cy).map(l=>l.items.sort((a,b)=>a.bbox.x0-b.bbox.x0).map(w=>w.text).join(" ")).join(" ").replace(/\s+/g," ").trim();
 }
 function extractRowsFromWords(words,width,height){
- // Column boundaries are proportional to the 17-column dashboard layout in the uploaded example.
- const p=[0,.05,.095,.16,.23,.30,.36,.46,.51,.56,.62,.67,.72,.78,.82,.88,.93,1];
+ // Column boundaries match the supplied dashboard screenshot.
+ // Offer IDs anchor rows; S.NO is not required for row detection.
+ const p=[0,.056,.111,.173,.239,.306,.371,.455,.510,.563,.621,.678,.735,.790,.842,.894,.950,1];
  const x=p.map(v=>v*width);
  const valid=words.filter(w=>w.text&&w.bbox&&Number.isFinite(w.bbox.x0));
- // S.NO values in the first column identify the start of each data row.
- const starts=valid.filter(w=>{
-  const cx=(w.bbox.x0+w.bbox.x1)/2, cy=(w.bbox.y0+w.bbox.y1)/2;
-  return cx<x[1] && /^\d{1,4}$/.test(w.text.trim()) && cy>height*.04;
- }).sort((a,b)=>a.bbox.y0-b.bbox.y0);
+ const anchors=valid.filter(w=>{
+  const cx=(w.bbox.x0+w.bbox.x1)/2,cy=(w.bbox.y0+w.bbox.y1)/2;
+  const t=w.text.trim().replace(/[Oo]/g,"0").replace(/[Il]/g,"1");
+  return cx>=x[5]&&cx<x[6]&&cy>height*.045&&/^\d{4,6}$/.test(t);
+ }).map(w=>({cy:(w.bbox.y0+w.bbox.y1)/2,raw:w.text.trim()})).sort((a,b)=>a.cy-b.cy);
  const unique=[];
- starts.forEach(w=>{
-  const cy=(w.bbox.y0+w.bbox.y1)/2;
-  if(!unique.some(u=>Math.abs(u.cy-cy)<12))unique.push({cy,word:w});
+ anchors.forEach(a=>{
+  const prev=unique[unique.length-1];
+  if(!prev||Math.abs(a.cy-prev.cy)>Math.max(12,height*.018))unique.push(a);
+  else if(a.raw.length>prev.raw.length)prev.raw=a.raw;
  });
  if(!unique.length)return [];
  const rows=[];
- unique.forEach((s,i)=>{
-  const top=i===0?Math.max(0,s.cy-((unique[i+1]?.cy-s.cy)||70)*.52):(unique[i-1].cy+s.cy)/2;
-  const bottom=i===unique.length-1?height:(s.cy+unique[i+1].cy)/2;
-  const rowWords=valid.filter(w=>{
-   const cy=(w.bbox.y0+w.bbox.y1)/2;
-   return cy>=top&&cy<bottom;
-  });
+ unique.forEach((a,i)=>{
+  const prev=unique[i-1],next=unique[i+1];
+  const top=prev?(prev.cy+a.cy)/2:Math.max(height*.045,a.cy-height*.075);
+  const bottom=next?(a.cy+next.cy)/2:Math.min(height,a.cy+height*.09);
+  const rowWords=valid.filter(w=>{const cy=(w.bbox.y0+w.bbox.y1)/2;return cy>=top&&cy<bottom});
   const col=[];
   for(let c=0;c<17;c++)col.push(joinWords(wordsInColumn(rowWords,x[c],x[c+1])));
-  // Dashboard source order: S.NO, ISP, WEBXID, DATE, DG ID, OFFER, OFFER NAME,
-  // SP_CLICKS, CLICKS, OPENS, UNSUBS, OPTOUT, SENT, CNV, REVENUE, EPC, CPM.
-  const offerId=cleanNum(col[5]);
+  const offerId=cleanNum(a.raw.replace(/[Oo]/g,"0").replace(/[Il]/g,"1"))||cleanNum(col[5]);
   const offerName=cleanText(col[6]);
   if(!offerId||!offerName)return;
-  rows.push({
-   sponsor:"ALL",
-   offerId,
-   offerName,
-   sent:cleanNum(col[12]),
-   spClicks:cleanNum(col[7]),
-   clicks:cleanNum(col[8]),
-   rev:cleanNum(col[14]),
-   conversions:cleanNum(col[13])
-  });
+  rows.push({sponsor:"ALL",offerId,offerName,sent:cleanNum(col[12]),spClicks:cleanNum(col[7]),clicks:cleanNum(col[8]),rev:cleanNum(col[14]),conversions:cleanNum(col[13])});
  });
  return rows;
 }
-$("readBtn").onclick=async()=>{
+async function runOCR(){
  if(!selectedFile)return;
  if(!window.Tesseract){setStatus("OCR library could not load. Check your internet connection and refresh.","error");return}
  $("readBtn").disabled=true;$("progressWrap").hidden=false;$("progressBar").style.width="0%";$("progressText").textContent="Reading screenshot…";setStatus("");
  try{
   const bitmap=await createImageBitmap(selectedFile);
-  const result=await Tesseract.recognize(selectedFile,"eng",{
+  const scale=Math.max(2,Math.min(3,1800/bitmap.width));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+  const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close?.();
+  const result=await Tesseract.recognize(canvas,"eng",{
    logger:m=>{
     if(m.status){
      $("progressText").textContent=m.status+(m.progress!=null?" · "+Math.round(m.progress*100)+"%":"");
@@ -111,8 +106,7 @@ $("readBtn").onclick=async()=>{
     }
    }
   });
-  const rows=extractRowsFromWords(result.data.words||[],bitmap.width,bitmap.height);
-  bitmap.close?.();
+  const rows=extractRowsFromWords(result.data.words||[],canvas.width,canvas.height);
   $("inputBody").innerHTML="";
   if(rows.length){
    rows.forEach(addInputRow);
@@ -124,6 +118,8 @@ $("readBtn").onclick=async()=>{
  }catch(err){setStatus("OCR failed: "+err.message,"error")}
  finally{$("readBtn").disabled=false}
 };
+$("readBtn").onclick=runOCR;
+
 function readInput(){
  return [...$("inputBody").querySelectorAll("tr")].filter(tr=>!tr.classList.contains("empty")).map(tr=>{
   const o={};fields.forEach(f=>o[f]=tr.querySelector("."+f)?.value.trim()||"");return o;
