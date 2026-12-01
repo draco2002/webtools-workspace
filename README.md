@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/35688390/README.md)
+[Uploading README.md…]()
 # Screenshot to Offer Report
 
 A static website for Render. Upload a dashboard screenshot, extract rows with browser-based Tesseract OCR, review/edit the extracted values, and generate a combined offer report with totals.
