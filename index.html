@@ -38,24 +38,13 @@
       </table>
     </div>
     <div class="actions">
-      <button id="generateBtn" class="primary">Generate report</button>
+      <button id="generateBtn" class="primary">Combine &amp; calculate totals</button>
+      <button id="copyBtn" class="primary" disabled>Copy table</button>
+      <button id="csvBtn" class="secondary" disabled>Download CSV</button>
       <label class="check"><input type="checkbox" id="combineCheck" checked> Combine rows with the same Offer ID</label>
     </div>
   </section>
 
-  <section class="panel" id="reportPanel">
-    <div class="section-head"><div><h2>3. Final report</h2><p>All sponsors stay together in one report. Totals are calculated automatically.</p></div></div>
-    <div class="table-wrap report-wrap">
-      <table id="reportTable">
-        <thead><tr><th>Sponsor</th><th>Offer Id</th><th>Offer Name</th><th>Sent</th><th>Sp_Clicks</th><th>Clicks</th><th>Rev</th><th>Conversions</th></tr></thead>
-        <tbody id="reportBody"><tr class="empty"><td colspan="8">Your report will appear here.</td></tr></tbody>
-      </table>
-    </div>
-    <div class="actions">
-      <button id="copyBtn" class="primary" disabled>Copy table</button>
-      <button id="csvBtn" class="secondary" disabled>Download CSV</button>
-    </div>
-  </section>
   <details class="help"><summary>OCR tips</summary><p>Use a clear screenshot with the full table visible. OCR can misread small text or tightly spaced columns, so always review the extracted rows. Sponsor is editable because it may not appear in the source dashboard screenshot.</p></details>
 </main>
 <footer>Runs in your browser. Screenshots are processed on this page and are not uploaded to a server.</footer>
