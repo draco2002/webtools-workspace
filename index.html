@@ -30,22 +30,21 @@
   </section>
 
   <section class="panel" id="reviewPanel">
-    <div class="section-head"><div><h2>2. Extracted rows</h2><p>Rows are filled automatically from the screenshot. Review OCR values if needed.</p></div></div>
+    <div class="section-head"><div><h2>2. Extracted rows</h2><p>Duplicate Offer IDs are combined automatically. Review extracted values if needed.</p></div></div>
     <div class="table-wrap">
       <table id="inputTable">
-        <thead><tr><th>Sponsor</th><th>Offer ID</th><th>Offer Name</th><th>Sent</th><th>Sp_Clicks</th><th>Clicks</th><th>Rev</th><th>Conversions</th><th></th></tr></thead>
-        <tbody id="inputBody"><tr class="empty"><td colspan="9">Upload a screenshot. Extracted rows will appear here automatically.</td></tr></tbody>
+        <thead><tr><th>Offer Id</th><th>Offer Name</th><th>Sent</th><th>Sp_Clicks</th><th>Clicks</th><th>Rev</th><th>Conversions</th></tr></thead>
+        <tbody id="inputBody"><tr class="empty"><td colspan="7">Upload a screenshot. Extracted rows will appear here automatically.</td></tr></tbody>
       </table>
     </div>
     <div class="actions">
       <button id="generateBtn" class="primary">Combine &amp; calculate totals</button>
       <button id="copyBtn" class="primary" disabled>Copy table</button>
       <button id="csvBtn" class="secondary" disabled>Download CSV</button>
-      <label class="check"><input type="checkbox" id="combineCheck" checked> Combine rows with the same Offer ID</label>
     </div>
   </section>
 
-  <details class="help"><summary>OCR tips</summary><p>Use a clear screenshot with the full table visible. OCR can misread small text or tightly spaced columns, so always review the extracted rows. Sponsor is editable because it may not appear in the source dashboard screenshot.</p></details>
+  <details class="help"><summary>OCR tips</summary><p>Use a clear screenshot with the full table visible. OCR can misread small text or tightly spaced columns, so always review the extracted rows. Check Offer IDs and metrics because OCR can misread small text.</p></details>
 </main>
 <footer>Runs in your browser. Screenshots are processed on this page and are not uploaded to a server.</footer>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
