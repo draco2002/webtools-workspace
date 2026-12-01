@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: screenshot-offer-report
+    runtime: static
+    buildCommand: ''
+    staticPublishPath: .
