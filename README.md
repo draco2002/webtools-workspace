@@ -1,7 +1,7 @@
-[Uploading README.md…]()
+[README.md](https://github.com/user-attachments/files/35689869/README.md)
 # Screenshot to Offer Report
 
-A static website for Render. Upload a dashboard screenshot, extract rows with browser-based Tesseract OCR, review/edit the extracted values, and generate a combined offer report with totals.
+A static website for Render. Upload a dashboard screenshot, extract rows with browser-based Tesseract OCR, review/edit the extracted values, and automatically combine duplicate Offer IDs and calculate totals. The output contains Offer Id, Offer Name, Sent, Sp_Clicks, Clicks, Rev, and Conversions; Sponsor is omitted.
 
 ## Deploy on Render
 1. Create a new **Static Site** on Render.
@@ -14,8 +14,8 @@ You can also test locally by opening `index.html` in a browser. OCR needs an int
 
 ## Important
 - OCR may misread small or crowded text. Always review extracted values.
-- Sponsor defaults to `ALL` because the sample source dashboard does not show the sponsor labels used in the target report. You can edit Sponsor in each extracted row.
-- Rows with the same Offer ID are combined by default; uncheck the option if you want to keep them separate. The OCR uses the screenshot's table column positions and S.NO row starts to fill the report automatically.
+- Sponsor is completely removed from the output.
+- Rows with the same Offer ID are always combined; numeric metrics are summed and a TOTAL row is appended. The OCR uses the screenshot table column positions and Offer ID anchors to detect rows.
 - Screenshots are processed in the browser; this project does not upload them to a backend.
 
 
