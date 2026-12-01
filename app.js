@@ -17,8 +17,8 @@ $("clearBtn").onclick=()=>{
  selectedFile=null;$("fileInput").value="";$("fileName").textContent="No file selected";
  $("readBtn").disabled=true;$("status").textContent="";$("progressWrap").hidden=true;
  $("inputBody").innerHTML='<tr class="empty"><td colspan="9">Upload a screenshot. Extracted rows will appear here automatically.</td></tr>';
- $("reportBody").innerHTML='<tr class="empty"><td colspan="8">Your report will appear here.</td></tr>';
  $("copyBtn").disabled=true;$("csvBtn").disabled=true;reportRows=[];
+ $("generateBtn").disabled=false;
 };
 function setStatus(message,type=""){ $("status").className="status "+type;$("status").textContent=message; }
 function cleanText(s){return String(s??"").replace(/\s+/g," ").trim()}
@@ -150,22 +150,33 @@ $("generateBtn").onclick=()=>{
  reportRows=rows;
  const sums={sent:0,spClicks:0,clicks:0,rev:0,conversions:0};
  rows.forEach(r=>Object.keys(sums).forEach(f=>sums[f]+=n(r[f])));
- const body=$("reportBody");body.innerHTML="";
+ // Keep the entire result in the Extracted rows table; append totals as its last row.
+ const body=$("inputBody");body.innerHTML="";
  rows.forEach(r=>{
   const tr=document.createElement("tr");
-  [r.sponsor||"ALL",r.offerId,r.offerName,r.sent,r.spClicks,r.clicks,r.rev,r.conversions].forEach(v=>{
-   const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
-  });body.appendChild(tr);
+  [r.sponsor||"ALL",r.offerId,r.offerName,r.sent,r.spClicks,r.clicks,r.rev,r.conversions].forEach((v,i)=>{
+   const td=document.createElement("td");
+   if(i<fields.length){
+    const inp=document.createElement("input");inp.className=fields[i];inp.value=v??"";
+    if(fields[i]==="offerName")inp.classList.add("name");
+    if(fields[i]==="sponsor")inp.classList.add("sponsor");
+    if(i>=3)inp.inputMode="decimal";
+    td.appendChild(inp);
+   }
+   tr.appendChild(td);
+  });
+  const td=document.createElement("td");tr.appendChild(td);body.appendChild(tr);
  });
  const total=document.createElement("tr");total.className="total-row";
- ["","TOTAL","",fmt(sums.sent),fmt(sums.spClicks),fmt(sums.clicks),fmt(sums.rev),fmt(sums.conversions)].forEach(v=>{
+ ["","TOTAL","",fmt(sums.sent),fmt(sums.spClicks),fmt(sums.clicks),fmt(sums.rev),fmt(sums.conversions)," "].forEach(v=>{
   const td=document.createElement("td");td.textContent=v;total.appendChild(td);
  });body.appendChild(total);
  $("copyBtn").disabled=false;$("csvBtn").disabled=false;
+ setStatus("Combined report and totals are ready in Extracted rows.","success");
 };
 function tableText(){
  const rows=[["Sponsor","Offer Id","Offer Name","Sent","Sp_Clicks","Clicks","Rev","Conversions"],
- ...reportRows.map(r=>[r.sponsor,r.offerId,r.offerName,r.sent,r.spClicks,r.clicks,r.rev,r.conversions])];
+ ...reportRows.map(r=>[r.sponsor||"ALL",r.offerId,r.offerName,r.sent,r.spClicks,r.clicks,r.rev,r.conversions])];
  const sums={sent:0,spClicks:0,clicks:0,rev:0,conversions:0};
  reportRows.forEach(r=>Object.keys(sums).forEach(f=>sums[f]+=n(r[f])));
  rows.push(["","TOTAL","",fmt(sums.sent),fmt(sums.spClicks),fmt(sums.clicks),fmt(sums.rev),fmt(sums.conversions)]);
