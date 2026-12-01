@@ -1,24 +1,65 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IP Sender Score Checker</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Screenshot to Offer Report</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="sidebar">
-        <h2>🌐 WebTools Workspace</h2>
-        <p>Multi-Portal Productivity Tool</p>
-        <h3>PORTALS</h3>
-        <button class="active">📊 IP Sender Score</button>
-        <button>🌐 Bulk Domain Checker</button>
-        <button>📩 Email Subject Decoder</button>
-        <button>✨ Fancy Text Generator</button>
-        <button>🔀 Random Word Generator</button>
+<header class="top">
+  <div><div class="eyebrow">REPORT CONVERTER</div><h1>Screenshot to Offer Report</h1><p>Upload a dashboard screenshot and turn it into a clean summary table.</p></div>
+  <span class="pill">OCR · AUTO TOTALS</span>
+</header>
+<main>
+  <section class="panel upload-panel">
+    <div class="section-head"><div><h2>1. Upload screenshot</h2><p>PNG, JPG or JPEG dashboard screenshots are supported.</p></div></div>
+    <label class="drop" id="dropZone">
+      <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp">
+      <span class="upload-icon">↑</span>
+      <strong>Choose screenshot</strong>
+      <span>or drag and drop it here</span>
+      <small id="fileName">No file selected</small>
+    </label>
+    <div class="actions">
+      <button id="readBtn" class="primary" disabled>Read screenshot</button>
+      <button id="clearBtn" class="secondary">Clear</button>
     </div>
+    <div class="progress-wrap" id="progressWrap" hidden><div class="progress"><span id="progressBar"></span></div><small id="progressText">Preparing OCR…</small></div>
+    <div id="status" class="status" aria-live="polite"></div>
+  </section>
 
+  <section class="panel" id="reviewPanel">
+    <div class="section-head"><div><h2>2. Review extracted rows</h2><p>Check the OCR results and correct any values before generating the report.</p></div><button id="addRowBtn" class="secondary small">+ Add row</button></div>
+    <div class="table-wrap">
+      <table id="inputTable">
+        <thead><tr><th>Sponsor</th><th>Offer ID</th><th>Offer Name</th><th>Sent</th><th>Sp_Clicks</th><th>Clicks</th><th>Rev</th><th>Conversions</th><th></th></tr></thead>
+        <tbody id="inputBody"><tr class="empty"><td colspan="9">Upload a screenshot to extract rows, or add a row manually.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button id="generateBtn" class="primary">Generate report</button>
+      <label class="check"><input type="checkbox" id="combineCheck" checked> Combine rows with the same Offer ID</label>
+    </div>
+  </section>
 
+  <section class="panel" id="reportPanel">
+    <div class="section-head"><div><h2>3. Final report</h2><p>All sponsors stay together in one report. Totals are calculated automatically.</p></div></div>
+    <div class="table-wrap report-wrap">
+      <table id="reportTable">
+        <thead><tr><th>Sponsor</th><th>Offer Id</th><th>Offer Name</th><th>Sent</th><th>Sp_Clicks</th><th>Clicks</th><th>Rev</th><th>Conversions</th></tr></thead>
+        <tbody id="reportBody"><tr class="empty"><td colspan="8">Your report will appear here.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button id="copyBtn" class="primary" disabled>Copy table</button>
+      <button id="csvBtn" class="secondary" disabled>Download CSV</button>
+    </div>
+  </section>
+  <details class="help"><summary>OCR tips</summary><p>Use a clear screenshot with the full table visible. OCR can misread small text or tightly spaced columns, so always review the extracted rows. Sponsor is editable because it may not appear in the source dashboard screenshot.</p></details>
+</main>
+<footer>Runs in your browser. Screenshots are processed on this page and are not uploaded to a server.</footer>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
