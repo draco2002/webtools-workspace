@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 let selectedFile=null, reportRows=[];
-const fields=["sponsor","offerId","offerName","sent","spClicks","clicks","rev","conversions"];
-const labels=["Sponsor","Offer ID","Offer Name","Sent","Sp_Clicks","Clicks","Rev","Conversions"];
+const fields=["offerId","offerName","sent","spClicks","clicks","rev","conversions"];
+const labels=["Offer ID","Offer Name","Sent","Sp_Clicks","Clicks","Rev","Conversions"];
 
 $("fileInput").addEventListener("change",e=>setFile(e.target.files[0]));
 function setFile(file){
@@ -16,7 +16,7 @@ dz.addEventListener("drop",e=>setFile(e.dataTransfer.files[0]));
 $("clearBtn").onclick=()=>{
  selectedFile=null;$("fileInput").value="";$("fileName").textContent="No file selected";
  $("readBtn").disabled=true;$("status").textContent="";$("progressWrap").hidden=true;
- $("inputBody").innerHTML='<tr class="empty"><td colspan="9">Upload a screenshot. Extracted rows will appear here automatically.</td></tr>';
+ $("inputBody").innerHTML='<tr class="empty"><td colspan="7">Upload a screenshot. Extracted rows will appear here automatically.</td></tr>';
  $("copyBtn").disabled=true;$("csvBtn").disabled=true;reportRows=[];
  $("generateBtn").disabled=false;
 };
@@ -30,13 +30,12 @@ function addInputRow(r={}){
   const td=document.createElement("td"),inp=document.createElement("input");
   inp.className=f;inp.placeholder=labels[i];inp.value=r[f]??"";
   if(f==="offerName")inp.classList.add("name");
-  if(f==="sponsor")inp.classList.add("sponsor");
   if(i>=3)inp.inputMode="decimal";
   td.appendChild(inp);tr.appendChild(td);
  });
  const td=document.createElement("td"),b=document.createElement("button");
  b.className="remove";b.textContent="×";b.title="Remove incorrect row";
- b.onclick=()=>{tr.remove();if(!$("inputBody").children.length)$("inputBody").innerHTML='<tr class="empty"><td colspan="9">No rows detected. Upload a clearer screenshot.</td></tr>'};
+ b.onclick=()=>{tr.remove();if(!$("inputBody").children.length)$("inputBody").innerHTML='<tr class="empty"><td colspan="7">No rows detected. Upload a clearer screenshot.</td></tr>'};
  td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
 }
 function wordsInColumn(words, left, right){
@@ -82,7 +81,7 @@ function extractRowsFromWords(words,width,height){
   const offerId=cleanNum(a.raw.replace(/[Oo]/g,"0").replace(/[Il]/g,"1"))||cleanNum(col[5]);
   const offerName=cleanText(col[6]);
   if(!offerId||!offerName)return;
-  rows.push({sponsor:"ALL",offerId,offerName,sent:cleanNum(col[12]),spClicks:cleanNum(col[7]),clicks:cleanNum(col[8]),rev:cleanNum(col[14]),conversions:cleanNum(col[13])});
+  rows.push({offerId,offerName,sent:cleanNum(col[12]),spClicks:cleanNum(col[7]),clicks:cleanNum(col[8]),rev:cleanNum(col[14]),conversions:cleanNum(col[13])});
  });
  return rows;
 }
@@ -112,8 +111,8 @@ async function runOCR(){
    rows.forEach(addInputRow);
    setStatus(rows.length+" row(s) read from the screenshot and filled automatically. Review any OCR mistakes, then generate the report.","success");
   }else{
-   $("inputBody").innerHTML='<tr class="empty"><td colspan="9">No table rows detected. Try a sharper screenshot showing the full table.</td></tr>';
-   setStatus("Could not detect the rows reliably. Make sure the S.NO column and full table are visible, then try again.","error");
+   $("inputBody").innerHTML='<tr class="empty"><td colspan="7">No table rows detected. Try a sharper screenshot showing the full table.</td></tr>';
+   setStatus("Could not detect the rows reliably. Make sure the Offer ID column and full table are visible, then try again.","error");
   }
  }catch(err){setStatus("OCR failed: "+err.message,"error")}
  finally{$("readBtn").disabled=false}
@@ -130,7 +129,7 @@ function fmt(v){return Number.isInteger(v)?String(v):v.toFixed(2).replace(/0+$/,
 $("generateBtn").onclick=()=>{
  let rows=readInput();
  if(!rows.length){setStatus("No rows were extracted. Upload a screenshot first.","error");return}
- if($("combineCheck").checked){
+ {
   const map=new Map();
   rows.forEach(r=>{
    const key=r.offerId;
@@ -150,32 +149,31 @@ $("generateBtn").onclick=()=>{
  const body=$("inputBody");body.innerHTML="";
  rows.forEach(r=>{
   const tr=document.createElement("tr");
-  [r.sponsor||"ALL",r.offerId,r.offerName,r.sent,r.spClicks,r.clicks,r.rev,r.conversions].forEach((v,i)=>{
+  [r.offerId,r.offerName,r.sent,r.spClicks,r.clicks,r.rev,r.conversions].forEach((v,i)=>{
    const td=document.createElement("td");
    if(i<fields.length){
     const inp=document.createElement("input");inp.className=fields[i];inp.value=v??"";
     if(fields[i]==="offerName")inp.classList.add("name");
-    if(fields[i]==="sponsor")inp.classList.add("sponsor");
     if(i>=3)inp.inputMode="decimal";
     td.appendChild(inp);
    }
    tr.appendChild(td);
   });
-  const td=document.createElement("td");tr.appendChild(td);body.appendChild(tr);
+  body.appendChild(tr);
  });
  const total=document.createElement("tr");total.className="total-row";
- ["","TOTAL","",fmt(sums.sent),fmt(sums.spClicks),fmt(sums.clicks),fmt(sums.rev),fmt(sums.conversions)," "].forEach(v=>{
+ ["TOTAL","",fmt(sums.sent),fmt(sums.spClicks),fmt(sums.clicks),fmt(sums.rev),fmt(sums.conversions)].forEach(v=>{
   const td=document.createElement("td");td.textContent=v;total.appendChild(td);
  });body.appendChild(total);
  $("copyBtn").disabled=false;$("csvBtn").disabled=false;
  setStatus("Combined report and totals are ready in Extracted rows.","success");
 };
 function tableText(){
- const rows=[["Sponsor","Offer Id","Offer Name","Sent","Sp_Clicks","Clicks","Rev","Conversions"],
- ...reportRows.map(r=>[r.sponsor||"ALL",r.offerId,r.offerName,r.sent,r.spClicks,r.clicks,r.rev,r.conversions])];
+ const rows=[["Offer Id","Offer Name","Sent","Sp_Clicks","Clicks","Rev","Conversions"],
+ ...reportRows.map(r=>[r.offerId,r.offerName,r.sent,r.spClicks,r.clicks,r.rev,r.conversions])];
  const sums={sent:0,spClicks:0,clicks:0,rev:0,conversions:0};
  reportRows.forEach(r=>Object.keys(sums).forEach(f=>sums[f]+=n(r[f])));
- rows.push(["","TOTAL","",fmt(sums.sent),fmt(sums.spClicks),fmt(sums.clicks),fmt(sums.rev),fmt(sums.conversions)]);
+ rows.push(["TOTAL","",fmt(sums.sent),fmt(sums.spClicks),fmt(sums.clicks),fmt(sums.rev),fmt(sums.conversions)]);
  return rows;
 }
 $("copyBtn").onclick=async()=>{
